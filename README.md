@@ -128,9 +128,9 @@ Variables categóricas usadas:
 Resultado actual:
 
 - Clusters: `3`
-- Silhouette: `0.558`
-- Calinski-Harabasz: `670.375`
-- Davies-Bouldin: `0.554`
+- Silhouette: `0.772`
+- Calinski-Harabasz: `2399.797`
+- Davies-Bouldin: `0.388`
 
 ### KNN exploratorio en Streamlit
 

@@ -27,7 +27,7 @@ El proyecto aborda una alerta temprana académica para priorizar apoyo estudiant
 - Regresión: Random Forest Regressor, RMSE test 1.215, MAE 0.819, R2 0.378.
 - Optimización clasificación: Random Forest sube F1 test de 0.761 a 0.817.
 - Optimización regresión: Random Forest Regressor baja RMSE test de 1.215 a 1.162.
-- No supervisado: PCA + KMeans con 3 clusters, silhouette 0.558.
+- No supervisado: PCA + KMeans con 3 clusters, silhouette 0.772.
 
 ## Nota metodológica
 
