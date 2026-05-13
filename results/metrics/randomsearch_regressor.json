@@ -1,0 +1,12 @@
+{
+  "best_params": {
+    "model__n_estimators": 50,
+    "model__min_samples_split": 2,
+    "model__min_samples_leaf": 1,
+    "model__max_depth": 4
+  },
+  "best_score_neg_rmse_cv": -1.163875527786024,
+  "baseline_random_forest_test_rmse": 1.2149024019393853,
+  "optimized_random_forest_test_rmse": 1.1621758046675166,
+  "test_rmse_delta": -0.05272659727186868
+}

@@ -1,0 +1,48 @@
+{
+  "n_clusters": 3,
+  "explained_variance_pc1": 0.21919066475207719,
+  "explained_variance_pc2": 0.14497821967409077,
+  "explained_variance_total": 0.36416888442616796,
+  "silhouette": 0.77217440419714,
+  "calinski_harabasz": 2399.7967408256245,
+  "davies_bouldin": 0.38835970340331444,
+  "numeric_features": [
+    "nota_eval_1",
+    "nota_eval_2",
+    "promedio_evaluaciones_tempranas",
+    "brecha_eval_1_2",
+    "tendencia_notas",
+    "ponderacion_temprana",
+    "evaluaciones_tempranas",
+    "proporcion_evaluaciones_tempranas",
+    "total_clases",
+    "tasa_asistencia",
+    "tasa_presencia_estricta",
+    "tasa_inasistencia_no_justificada",
+    "tasa_tardanza",
+    "asistencia_no_justificada",
+    "carga_asignaturas",
+    "antiguedad_ingreso"
+  ],
+  "categorical_features": [
+    "carrera",
+    "sede",
+    "estado_matricula",
+    "nombre_asignatura",
+    "seccion"
+  ],
+  "top_pca_features": [
+    "num__evaluaciones_tempranas",
+    "num__proporcion_evaluaciones_tempranas",
+    "num__ponderacion_temprana",
+    "num__tasa_inasistencia_no_justificada",
+    "num__tasa_asistencia",
+    "num__asistencia_no_justificada",
+    "num__tasa_presencia_estricta",
+    "num__tasa_tardanza",
+    "num__total_clases",
+    "num__nota_eval_2",
+    "num__brecha_eval_1_2",
+    "num__antiguedad_ingreso"
+  ]
+}

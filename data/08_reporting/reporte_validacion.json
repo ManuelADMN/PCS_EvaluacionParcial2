@@ -1,0 +1,279 @@
+{
+  "row_counts": {
+    "estudiantes_clean": 337,
+    "inscripciones_clean": 828,
+    "calificaciones_clean": 639,
+    "asistencia_clean": 544,
+    "dataset_universitario": 795
+  },
+  "checksums": {
+    "dataset_universitario": "768567d86423dcad92dac1c2a7466a987fb7b656b5bdf881b326b4f3e74d9e75"
+  },
+  "schema_validation": {
+    "id_inscripcion": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "id_estudiante": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "codigo_asignatura": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "nombre_asignatura": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "seccion": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "semestre": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "anio": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "docente": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "nombre": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "rut": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "carrera": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "sede": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "anio_ingreso": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "email": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "estado_matricula": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "nota_promedio": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "nota_minima": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "nota_maxima": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "nota_final_ponderada": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "nota_eval_1": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "nota_eval_2": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "promedio_evaluaciones_tempranas": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "brecha_eval_1_2": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tendencia_notas": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "ponderacion_temprana": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "evaluaciones_tempranas": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "proporcion_evaluaciones_tempranas": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "cantidad_evaluaciones": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "ponderacion_total": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "total_clases": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "presentes": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "ausentes": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "justificados": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tardanzas": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tasa_asistencia": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "asistencia_no_justificada": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tasa_inasistencia_no_justificada": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tasa_tardanza": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tasa_presencia_estricta": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    },
+    "tiene_calificacion": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "tiene_eval_1": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "tiene_eval_2": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "tiene_asistencia": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "carga_asignaturas": {
+      "esperado": "int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "antiguedad_ingreso": {
+      "esperado": "Int64",
+      "real": "int64",
+      "coincide": true
+    },
+    "resultado_academico": {
+      "esperado": "string",
+      "real": "str",
+      "coincide": true
+    },
+    "riesgo_academico": {
+      "esperado": "object",
+      "real": "str",
+      "coincide": true
+    },
+    "aprobado": {
+      "esperado": "float64",
+      "real": "float64",
+      "coincide": true
+    }
+  },
+  "integrity_validation": {
+    "inscripciones_sin_estudiante": 33,
+    "calificaciones_sin_inscripcion": 50,
+    "asistencia_sin_inscripcion": 41,
+    "dataset_ids_inscripcion_duplicados": 0,
+    "dataset_nulos_totales": 6924,
+    "dataset_nulos_criticos": 0,
+    "columnas_nulas_permitidas": [
+      "nota_promedio",
+      "nota_minima",
+      "nota_maxima",
+      "nota_final_ponderada",
+      "nota_eval_1",
+      "nota_eval_2",
+      "promedio_evaluaciones_tempranas",
+      "brecha_eval_1_2",
+      "ponderacion_total",
+      "tasa_asistencia",
+      "tasa_inasistencia_no_justificada",
+      "tasa_tardanza",
+      "tasa_presencia_estricta",
+      "resultado_academico",
+      "aprobado"
+    ]
+  }
+}

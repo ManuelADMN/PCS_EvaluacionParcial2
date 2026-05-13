@@ -1,0 +1,13 @@
+{
+  "best_classification_model": "balanced_logistic_regression",
+  "best_regression_model": "random_forest_regressor",
+  "rows": 795,
+  "supervised_rows_with_real_target": 425,
+  "classification_target": "aprobado",
+  "regression_target": "nota_final_ponderada",
+  "outputs": [
+    "results/metrics",
+    "models/trained_models",
+    "plots"
+  ]
+}
