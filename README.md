@@ -4,6 +4,7 @@
 
 Caso: Educación Universitaria  
 Framework: Kedro + Scikit-learn + Streamlit
+Fuente de referencia del dataset: Kaggle, `students-grading-dataset`.
 
 El proyecto construye una alerta temprana de riesgo académico. La meta no es
 predecir por predecir: el modelo ayuda a priorizar apoyo a estudiantes durante
@@ -11,6 +12,8 @@ el semestre usando datos reales de calificaciones parciales, asistencia y
 contexto académico.
 
 ## Datos de Entrada
+
+Dataset de referencia: <https://www.kaggle.com/datasets/mahmoudelhemaly/students-grading-dataset>
 
 Los datos crudos están en `data/01_raw/`:
 
@@ -99,7 +102,7 @@ Resultado actual:
 
 ### No Supervisado
 
-Técnica: PCA + KMeans
+Técnicas: PCA + KMeans, DBSCAN y clustering jerárquico aglomerativo
 
 Pregunta: ¿qué grupos de inscripciones se parecen entre sí por comportamiento
 académico, asistencia y contexto?
@@ -120,6 +123,12 @@ Resultado actual:
 - Silhouette: `0.772`
 - Calinski-Harabasz: `2399.797`
 - Davies-Bouldin: `0.388`
+
+Comparación metodológica:
+
+- `KMeans`: segmentación final por estabilidad, lectura simple y ausencia de puntos ruido.
+- `DBSCAN`: útil para detectar casos atípicos, pero puede concentrar demasiado ruido según `eps`.
+- `Agglomerative`: alternativa jerárquica para contrastar si los grupos aparecen sin centroides.
 
 ### KNN Exploratorio
 
@@ -152,6 +161,8 @@ Métricas:
 - `results/metrics/regression_metrics.csv`
 - `results/metrics/gridsearch_classifier.json`
 - `results/metrics/randomsearch_regressor.json`
+- `results/metrics/unsupervised_model_comparison.csv`
+- `results/metrics/unsupervised_model_comparison.json`
 - `results/metrics/unsupervised_pca_kmeans.json`
 - `results/metrics/cluster_profile.csv`
 - `results/metrics/pca_feature_loadings.csv`
@@ -190,7 +201,7 @@ Modelos:
 3. `notebooks/03_model_evaluation.ipynb`: testing, matrices, curvas y métricas supervisadas.
 4. `notebooks/04_hyperparameter_optimization.ipynb`: GridSearchCV y RandomizedSearchCV.
 5. `notebooks/05_final_analysis.ipynb`: lectura final de métricas, predicciones y valor del modelo.
-6. `notebooks/06_unsupervised_modeling.ipynb`: PCA, KMeans, técnica del codo y KNN exploratorio.
+6. `notebooks/06_unsupervised_modeling.ipynb`: PCA, KMeans, DBSCAN, clustering jerárquico, técnica del codo y KNN exploratorio.
 7. `notebooks/EDA_EdUni.ipynb`: EDA original de continuidad del proyecto.
 
 ## Validación Contra Rúbrica
@@ -199,6 +210,9 @@ Ver:
 
 - `docs/RUBRICA_CUMPLIMIENTO_EV2.md`
 - `docs/InformeTecnico_EV2.md`
+- `docs/Presentacion_EV2.md`
+- `docs/Defensa_Rubrica_EV2.md`
+- `docs/Ficha_Modelo_EV2.md`
 - `CHECKLIST_ENTREGA_EV2.md`
 
 ## Verificación Rápida

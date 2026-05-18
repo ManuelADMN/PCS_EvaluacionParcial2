@@ -27,7 +27,12 @@ from .data_preprocessing import (
 from .model_training import build_preprocessor, get_supervised_models, train_models
 from .model_evaluation import evaluate_classification, evaluate_regression, save_metrics, plot_metric_bar, plot_confusion, save_json
 from .hyperparameter_tuning import grid_search_random_forest_classifier, randomized_search_random_forest_regressor
-from .unsupervised_analysis import plot_clusters, run_pca_kmeans, select_unsupervised_features
+from .unsupervised_analysis import (
+    compare_unsupervised_methods,
+    plot_clusters,
+    run_pca_kmeans,
+    select_unsupervised_features,
+)
 
 BASE = Path(__file__).resolve().parents[3]
 DATA_PATH = BASE / "data" / "03_primary" / "dataset_universitario.csv"
@@ -207,8 +212,35 @@ def main() -> None:
     )
     joblib.dump(rnd.best_estimator_, MODELS / "optimized_regression_model.joblib")
 
-    # No supervisado: PCA + KMeans para perfilar grupos sin usar etiquetas ni targets.
+    # No supervisado: comparamos KMeans, DBSCAN y jerárquico sin usar etiquetas ni targets.
     X_unsup, num_unsup, cat_unsup = select_unsupervised_features(df)
+    unsup_comparison, labels_by_method, coords_df = compare_unsupervised_methods(
+        X_unsup,
+        num_unsup,
+        cat_unsup,
+        n_clusters=3,
+    )
+    unsup_comparison.to_csv(
+        RESULTS / "metrics" / "unsupervised_model_comparison.csv",
+        index=False,
+    )
+    comparison_payload = {
+        "criterio": "Se compara silhouette alto, Davies-Bouldin bajo y cantidad de ruido en DBSCAN.",
+        "mejor_metodo_por_silhouette": str(unsup_comparison.iloc[0]["metodo"]),
+        "metodo_final_seleccionado": "KMeans",
+        "justificacion_metodo_final": (
+            "DBSCAN obtiene el mayor silhouette, pero KMeans se selecciona para la "
+            "segmentación final porque mantiene 3 perfiles accionables, sin puntos "
+            "ruido y con el menor Davies-Bouldin."
+        ),
+        "modelos_evaluados": unsup_comparison.to_dict(orient="records"),
+    }
+    save_json(comparison_payload, RESULTS / "metrics" / "unsupervised_model_comparison.json")
+    for method, labels in labels_by_method.items():
+        coords_df[f"cluster_{method.lower()}"] = labels
+    coords_df.to_csv(RESULTS / "metrics" / "unsupervised_method_assignments.csv", index=False)
+
+    # KMeans queda como segmentación final porque entrega grupos accionables y sin puntos ruido.
     cluster_df, cluster_metrics, cluster_profile, pca_loadings = run_pca_kmeans(
         X_unsup,
         num_unsup,

@@ -1,0 +1,35 @@
+{
+  "criterio": "Se compara silhouette alto, Davies-Bouldin bajo y cantidad de ruido en DBSCAN.",
+  "mejor_metodo_por_silhouette": "DBSCAN",
+  "metodo_final_seleccionado": "KMeans",
+  "justificacion_metodo_final": "DBSCAN obtiene el mayor silhouette, pero KMeans se selecciona para la segmentación final porque mantiene 3 perfiles accionables, sin puntos ruido y con el menor Davies-Bouldin.",
+  "modelos_evaluados": [
+    {
+      "metodo": "DBSCAN",
+      "espacio_evaluado": "PCA_2D",
+      "n_clusters": 6,
+      "noise_points": 12,
+      "silhouette": 0.8006450661132147,
+      "calinski_harabasz": 2973.886005102597,
+      "davies_bouldin": 1.0236005285817777
+    },
+    {
+      "metodo": "Agglomerative",
+      "espacio_evaluado": "PCA_2D",
+      "n_clusters": 3,
+      "noise_points": 0,
+      "silhouette": 0.7722754353352783,
+      "calinski_harabasz": 2365.697453898291,
+      "davies_bouldin": 0.3914654858956937
+    },
+    {
+      "metodo": "KMeans",
+      "espacio_evaluado": "PCA_2D",
+      "n_clusters": 3,
+      "noise_points": 0,
+      "silhouette": 0.77217440419714,
+      "calinski_harabasz": 2399.7967408256245,
+      "davies_bouldin": 0.38835970340331444
+    }
+  ]
+}

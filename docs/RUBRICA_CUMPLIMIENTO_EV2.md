@@ -12,13 +12,14 @@ El proyecto aborda una alerta temprana académica para priorizar apoyo estudiant
 | Pipelines, configuración apropiada y justificación técnica | 100% | Pipelines Scikit-learn con imputación, escalamiento y One-Hot Encoding; documentación en `docs/InformeTecnico_EV2.md` |
 | Evaluación con validación cruzada y múltiples métricas | 100% | `src/evparcial/ml/model_evaluation.py`; métricas accuracy, balanced accuracy, precision, recall, F1, ROC-AUC, R2, MAE y RMSE |
 | Optimización con GridSearchCV y RandomizedSearchCV | 100% | `src/evparcial/ml/hyperparameter_tuning.py`, `gridsearch_classifier.json`, `randomsearch_regressor.json` |
-| Aprendizaje no supervisado con clustering y reducción dimensional | 100% | PCA + KMeans en `src/evparcial/ml/unsupervised_analysis.py`; métricas silhouette, Calinski-Harabasz y Davies-Bouldin |
+| Aprendizaje no supervisado con clustering y reducción dimensional | 100% | PCA + KMeans, DBSCAN y clustering jerárquico en `src/evparcial/ml/unsupervised_analysis.py`; métricas silhouette, Calinski-Harabasz, Davies-Bouldin y puntos ruido |
 | Organización y reproducibilidad | 100% | Proyecto Kedro, `catalog.yml`, `parameters.yml`, `requirements.txt`, `README.md`, notebooks 01-05 |
 | Código limpio, modular y documentado | 100% | Módulos separados en `src/evparcial/ml/`, pipelines Kedro y comentarios en español en bloques críticos |
 | Manejo de train/test sin mezcla | 100% | Split reproducible en `data_preprocessing.py`; Streamlit usa solo `results/test_outputs/*_test_predictions.csv` |
 | Reportes, visualizaciones y modelos serializados | 100% | `plots/`, `results/metrics/`, `models/trained_models/`, `docs/InformeTecnico_EV2.md` |
 | Callbacks/trazabilidad de ejecución | Extra | `src/evparcial/hooks.py`, `data/08_reporting/kedro_callbacks_log.jsonl` |
 | Interfaz de visualización | Extra | `streamlit_app.py` |
+| Defensa y comunicación de resultados | Extra | `docs/Presentacion_EV2.md`, `docs/Defensa_Rubrica_EV2.md`, `docs/Ficha_Modelo_EV2.md` |
 
 ## Métricas finales
 
@@ -27,7 +28,7 @@ El proyecto aborda una alerta temprana académica para priorizar apoyo estudiant
 - Regresión: Random Forest Regressor, RMSE test 1.215, MAE 0.819, R2 0.378.
 - Optimización clasificación: Random Forest sube F1 test de 0.761 a 0.817.
 - Optimización regresión: Random Forest Regressor baja RMSE test de 1.215 a 1.162.
-- No supervisado: PCA + KMeans con 3 clusters, silhouette 0.772.
+- No supervisado: comparación PCA + KMeans, DBSCAN y Agglomerative; KMeans queda como segmentación final con 3 clusters, silhouette 0.772.
 
 ## Nota metodológica
 

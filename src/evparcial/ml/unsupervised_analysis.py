@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 
@@ -55,11 +55,75 @@ def select_unsupervised_features(df: pd.DataFrame) -> tuple[pd.DataFrame, list[s
     return data, num_cols, cat_cols
 
 
+def _to_dense(matrix):
+    return matrix.toarray() if hasattr(matrix, "toarray") else matrix
+
+
+def _safe_cluster_metrics(X_embedded: np.ndarray, labels: np.ndarray) -> dict[str, float | int]:
+    labels = np.asarray(labels)
+    unique_labels = set(labels.tolist())
+    non_noise_labels = unique_labels - {-1}
+    if len(unique_labels) <= 1 or not non_noise_labels:
+        return {
+            "n_clusters": int(len(non_noise_labels)),
+            "noise_points": int((labels == -1).sum()),
+            "silhouette": np.nan,
+            "calinski_harabasz": np.nan,
+            "davies_bouldin": np.nan,
+        }
+
+    return {
+        "n_clusters": int(len(non_noise_labels) if -1 in unique_labels else len(unique_labels)),
+        "noise_points": int((labels == -1).sum()),
+        "silhouette": float(silhouette_score(X_embedded, labels)),
+        "calinski_harabasz": float(calinski_harabasz_score(X_embedded, labels)),
+        "davies_bouldin": float(davies_bouldin_score(X_embedded, labels)),
+    }
+
+
+def compare_unsupervised_methods(
+    X: pd.DataFrame,
+    num_cols: list[str],
+    cat_cols: list[str],
+    n_clusters: int = 3,
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], pd.DataFrame]:
+    """Compara KMeans, DBSCAN y clustering jerárquico sobre una proyección PCA común."""
+    preprocessor = build_preprocessor(num_cols, cat_cols)
+    X_processed = _to_dense(preprocessor.fit_transform(X))
+    pca = PCA(n_components=2, random_state=RANDOM_STATE)
+    coords = pca.fit_transform(X_processed)
+
+    methods = {
+        "KMeans": KMeans(n_clusters=n_clusters, random_state=RANDOM_STATE, n_init=20),
+        "DBSCAN": DBSCAN(eps=0.85, min_samples=8),
+        "Agglomerative": AgglomerativeClustering(n_clusters=n_clusters, linkage="ward"),
+    }
+
+    labels_by_method: dict[str, np.ndarray] = {}
+    rows = []
+    for name, model in methods.items():
+        labels = model.fit_predict(coords)
+        labels_by_method[name] = labels
+        rows.append({
+            "metodo": name,
+            "espacio_evaluado": "PCA_2D",
+            **_safe_cluster_metrics(coords, labels),
+        })
+
+    metrics = pd.DataFrame(rows).sort_values(
+        by=["silhouette", "davies_bouldin"],
+        ascending=[False, True],
+        na_position="last",
+    )
+    coords_df = pd.DataFrame({"PC1": coords[:, 0], "PC2": coords[:, 1]})
+    return metrics, labels_by_method, coords_df
+
+
 def run_pca_kmeans(X: pd.DataFrame, num_cols: list[str], cat_cols: list[str], n_clusters: int = 3):
     preprocessor = build_preprocessor(num_cols, cat_cols)
-    X_processed = preprocessor.fit_transform(X)
+    X_processed = _to_dense(preprocessor.fit_transform(X))
     pca = PCA(n_components=2, random_state=RANDOM_STATE)
-    coords = pca.fit_transform(X_processed.toarray() if hasattr(X_processed, "toarray") else X_processed)
+    coords = pca.fit_transform(X_processed)
     kmeans = KMeans(n_clusters=n_clusters, random_state=RANDOM_STATE, n_init=20)
     labels = kmeans.fit_predict(coords)
     result = pd.DataFrame({"PC1": coords[:, 0], "PC2": coords[:, 1], "cluster": labels})

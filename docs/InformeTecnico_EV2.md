@@ -4,17 +4,18 @@
 **Proyecto:** Educación Universitaria — continuidad de Evaluación Parcial 1  
 **Estudiante:** Manuel Alejandro Díaz Mancilla  
 **Framework base:** Kedro + Scikit-learn  
-**Dataset:** estudiantes, inscripciones, calificaciones y asistencia integrados
+**Dataset:** estudiantes, inscripciones, calificaciones y asistencia integrados  
+**Fuente de referencia:** Kaggle, `students-grading-dataset`
 
 ---
 
 ## 1. Resumen ejecutivo
 
-Este proyecto continúa el flujo desarrollado en la Evaluación Parcial 1 y lo extiende hacia un ciclo completo de machine learning. La base de datos integrada corresponde a un caso de educación universitaria, donde se consolidan datos de estudiantes, inscripciones, calificaciones y asistencia. A partir de esta información se construyen modelos supervisados y no supervisados para analizar rendimiento académico, predicción de aprobación, estimación de nota final y segmentación exploratoria de perfiles estudiantiles.
+Este proyecto continúa el flujo desarrollado en la Evaluación Parcial 1 y lo extiende hacia un ciclo completo de machine learning. La base de datos integrada corresponde a un caso de educación universitaria basado en el dataset público de Kaggle `students-grading-dataset`, donde se consolidan datos de estudiantes, inscripciones, calificaciones y asistencia. A partir de esta información se construyen modelos supervisados y no supervisados para analizar rendimiento académico, predicción de aprobación, estimación de nota final y segmentación exploratoria de perfiles estudiantiles.
 
 El flujo mantiene la lógica profesional del proyecto Kedro original: datos crudos en `data/01_raw`, datos limpios en `data/02_intermediate`, dataset integrado en `data/03_primary`, dataset transformado en `data/04_feature`, reportes en `data/08_reporting` y nuevos artefactos de modelado en `results/`, `plots/` y `models/trained_models/`.
 
-Los modelos supervisados implementados incluyen clasificación y regresión con Scikit-learn. Para clasificación, el objetivo es predecir la variable `aprobado`. Para regresión, el objetivo es estimar `nota_final_ponderada`. También se incorpora análisis no supervisado con PCA y KMeans para explorar agrupaciones de estudiantes según comportamiento académico y asistencia.
+Los modelos supervisados implementados incluyen clasificación y regresión con Scikit-learn. Para clasificación, el objetivo es predecir la variable `aprobado`. Para regresión, el objetivo es estimar `nota_final_ponderada`. También se incorpora análisis no supervisado con PCA, KMeans, DBSCAN y clustering jerárquico aglomerativo para explorar agrupaciones de estudiantes según comportamiento académico y asistencia.
 
 ---
 
@@ -135,7 +136,7 @@ Resultado principal: Random Forest Regressor obtiene el mejor desempeño de regr
 
 ## 6. Aprendizaje no supervisado
 
-Para exploración no supervisada se aplicó PCA y KMeans. PCA reduce el espacio de variables a dos componentes principales para visualizar patrones globales. KMeans permite agrupar registros con comportamiento similar.
+Para exploración no supervisada se aplicó PCA, KMeans, DBSCAN y clustering jerárquico aglomerativo. PCA reduce el espacio de variables a dos componentes principales para visualizar patrones globales. KMeans permite agrupar registros con comportamiento similar usando centroides; DBSCAN agrega una mirada de densidad útil para encontrar posibles casos atípicos; y el clustering jerárquico permite contrastar si la segmentación aparece sin asumir centroides.
 
 Este análisis no busca predecir una etiqueta, sino descubrir perfiles. Por ejemplo, grupos con alta asistencia y alto rendimiento, estudiantes con bajo rendimiento pero asistencia aceptable, o casos de alto riesgo académico.
 
@@ -146,7 +147,7 @@ Métricas utilizadas:
 - Calinski-Harabasz.
 - Davies-Bouldin.
 
-Resultado principal: con 3 clusters, PCA explica 30.1% de la varianza en sus dos primeras componentes, el silhouette es 0.558, Calinski-Harabasz es 670.37 y Davies-Bouldin es 0.554. Esto indica grupos útiles para exploración, aunque no debe interpretarse como clasificación causal.
+Resultado principal: se comparan las métricas de los tres métodos en `results/metrics/unsupervised_model_comparison.csv`. KMeans se conserva como segmentación final con 3 clusters porque entrega perfiles accionables, estables y sin puntos ruido. DBSCAN se interpreta como herramienta complementaria para detectar observaciones atípicas, no como reemplazo directo del segmentador principal. Esto indica grupos útiles para exploración, aunque no debe interpretarse como clasificación causal.
 
 ---
 
@@ -182,6 +183,8 @@ La ejecución del flujo completo produce:
 - `results/metrics/regression_metrics.csv`
 - `results/metrics/gridsearch_classifier.json`
 - `results/metrics/randomsearch_regressor.json`
+- `results/metrics/unsupervised_model_comparison.csv`
+- `results/metrics/unsupervised_model_comparison.json`
 - `results/metrics/unsupervised_pca_kmeans.json`
 - `plots/classification_f1.png`
 - `plots/regression_rmse.png`
@@ -233,3 +236,4 @@ Desde el punto de vista técnico, los pipelines reducen errores manuales, permit
 - Documentación oficial de Pandas.
 - Documentación oficial de NumPy.
 - Documentación oficial de Kedro.
+- Kaggle: https://www.kaggle.com/datasets/mahmoudelhemaly/students-grading-dataset

@@ -683,6 +683,7 @@ paths = {
     "gridsearch_classifier": RESULTS_DIR / "metrics" / "gridsearch_classifier.json",
     "randomsearch_regressor": RESULTS_DIR / "metrics" / "randomsearch_regressor.json",
     "unsupervised": RESULTS_DIR / "metrics" / "unsupervised_pca_kmeans.json",
+    "unsupervised_comparison": RESULTS_DIR / "metrics" / "unsupervised_model_comparison.csv",
     "classification_predictions": RESULTS_DIR / "test_outputs" / "classification_test_predictions.csv",
     "regression_predictions": RESULTS_DIR / "test_outputs" / "regression_test_predictions.csv",
 }
@@ -703,10 +704,12 @@ with open(paths["randomsearch_regressor"], encoding="utf-8") as f:
 
 with open(paths["unsupervised"], encoding="utf-8") as f:
     unsupervised = json.load(f)
+unsupervised_comparison = pd.read_csv(paths["unsupervised_comparison"])
 
 display(classification)
 display(balanced)
 display(regression)
+display(unsupervised_comparison)
 display(pd.Series(gridsearch_classifier, name="valor").to_frame())
 display(pd.Series(randomsearch_regressor, name="valor").to_frame())
 display(pd.Series(unsupervised, name="valor").to_frame())
@@ -771,9 +774,10 @@ def notebook_06():
             # 06 - Modelos no supervisados y KNN exploratorio
 
             Este notebook usa variables reales derivadas del dataset universitario para
-            descubrir perfiles sin mirar la etiqueta de aprobación. Se aplica la técnica
-            del codo para elegir `k` en KMeans y se usa KNN como herramienta exploratoria
-            para encontrar estudiantes similares.
+            descubrir perfiles sin mirar la etiqueta de aprobación. Se comparan KMeans,
+            DBSCAN y clustering jerárquico; además se aplica la técnica del codo para
+            elegir `k` en KMeans y se usa KNN como herramienta exploratoria para encontrar
+            estudiantes similares.
             """
         ),
         code(SETUP),
@@ -788,7 +792,11 @@ from sklearn.metrics import silhouette_score
 from sklearn.neighbors import NearestNeighbors
 
 from evparcial.ml.model_training import build_preprocessor
-from evparcial.ml.unsupervised_analysis import run_pca_kmeans, select_unsupervised_features
+from evparcial.ml.unsupervised_analysis import (
+    compare_unsupervised_methods,
+    run_pca_kmeans,
+    select_unsupervised_features,
+)
 
 sns.set_theme(style="whitegrid", palette="Set2")
 
@@ -836,6 +844,31 @@ sns.lineplot(data=elbow_df, x="k", y="silhouette", marker="o", ax=axes[1])
 axes[1].set_title("Silhouette por cantidad de clusters")
 axes[1].set_xlabel("Cantidad de clusters")
 axes[1].set_ylabel("Silhouette")
+plt.show()
+"""
+        ),
+        code(
+            r"""
+# Comparamos tres técnicas no supervisadas en el mismo espacio PCA.
+# KMeans busca centroides, DBSCAN busca densidad y jerárquico construye grupos por cercanía.
+comparison, labels_by_method, coords_df = compare_unsupervised_methods(
+    X_unsup,
+    num_cols,
+    cat_cols,
+    n_clusters=3,
+)
+
+display(comparison)
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharex=True, sharey=True)
+for ax, method in zip(axes, ["KMeans", "DBSCAN", "Agglomerative"]):
+    plot_df = coords_df.copy()
+    plot_df["cluster"] = labels_by_method[method].astype(str)
+    sns.scatterplot(data=plot_df, x="PC1", y="PC2", hue="cluster", palette="Set2", ax=ax, s=35)
+    ax.set_title(method)
+    ax.legend(title="cluster", fontsize=8)
+plt.suptitle("Comparación de clustering sobre PCA")
+plt.tight_layout()
 plt.show()
 """
         ),
@@ -932,6 +965,11 @@ display(similar_cases[[col for col in cols_to_show if col in similar_cases.colum
             tempranas, carga académica, asignatura, carrera, sede y estado de matrícula.
             Su salida no es una predicción final; sirve para explicar un caso mostrando
             alumnos históricamente parecidos y revisar qué ocurrió con ellos.
+
+            En la comparación no supervisada, KMeans queda como segmentación principal
+            porque produce grupos accionables y fáciles de comunicar. DBSCAN se conserva
+            como contraste para encontrar posibles casos atípicos, y el método jerárquico
+            permite validar si una partición similar aparece sin depender de centroides.
             """
         ),
     ]

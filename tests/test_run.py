@@ -72,3 +72,28 @@ def test_streamlit_uses_exported_test_outputs_only() -> None:
     assert {"y_real_nota_final", "y_pred_nota_final", "error_absoluto"}.issubset(reg_test.columns)
     assert len(cls_test) > 0
     assert len(reg_test) > 0
+
+
+def test_unsupervised_comparison_has_multiple_methods() -> None:
+    comparison = pd.read_csv("results/metrics/unsupervised_model_comparison.csv")
+
+    expected_methods = {"KMeans", "DBSCAN", "Agglomerative"}
+    assert expected_methods.issubset(set(comparison["metodo"]))
+    assert {"silhouette", "calinski_harabasz", "davies_bouldin", "noise_points"}.issubset(comparison.columns)
+    assert comparison["silhouette"].notna().any()
+
+
+def test_delivery_artifacts_support_rubric_defense() -> None:
+    required_paths = [
+        "docs/InformeTecnico_EV2.md",
+        "docs/RUBRICA_CUMPLIMIENTO_EV2.md",
+        "docs/Presentacion_EV2.md",
+        "docs/Defensa_Rubrica_EV2.md",
+        "docs/Ficha_Modelo_EV2.md",
+        "CHECKLIST_ENTREGA_EV2.md",
+    ]
+
+    for path in required_paths:
+        artifact = Path(path)
+        assert artifact.exists()
+        assert artifact.read_text(encoding="utf-8").strip()

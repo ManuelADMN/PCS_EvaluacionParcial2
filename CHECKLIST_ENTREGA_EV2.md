@@ -11,12 +11,16 @@
 - [x] Balanceo de clases aplicado solo sobre train.
 - [x] Métricas supervisadas sobre test y validación cruzada.
 - [x] Optimización con GridSearchCV y RandomizedSearchCV.
-- [x] Notebook no supervisado con PCA, KMeans, técnica del codo y KNN exploratorio.
+- [x] Notebook no supervisado con PCA, KMeans, DBSCAN, clustering jerárquico, técnica del codo y KNN exploratorio.
 - [x] Streamlit usa predicciones generadas desde test.
 - [x] Métricas exportadas en `results/metrics/`.
 - [x] Visualizaciones exportadas en `plots/`.
 - [x] Modelos serializados en `models/trained_models/`.
 - [x] README actualizado con explicación de modelos, outputs y glosario.
+- [x] Informe técnico final en `docs/InformeTecnico_EV2.md`.
+- [x] Guion de presentación en `docs/Presentacion_EV2.md`.
+- [x] Defensa por indicador en `docs/Defensa_Rubrica_EV2.md`.
+- [x] Ficha técnica y ética del modelo en `docs/Ficha_Modelo_EV2.md`.
 - [x] Notebooks reconstruidos en UTF-8 con tildes y ñ correctas.
 - [x] Variables enriquecidas derivadas solo desde datos reales.
 - [x] Callbacks de Kedro registrados para trazabilidad.
@@ -35,7 +39,7 @@ python -m evparcial.ml.run_full_modeling
 - Problema de negocio: alerta temprana de riesgo académico.
 - Clasificación: predice `aprobado`.
 - Regresión: predice `nota_final_ponderada`.
-- No supervisado: segmenta perfiles con PCA + KMeans sin usar target.
+- No supervisado: compara PCA + KMeans, DBSCAN y clustering jerárquico sin usar target.
 - KNN exploratorio: encuentra inscripciones similares para explicar casos.
 
 ## Métricas Actuales
@@ -49,6 +53,7 @@ python -m evparcial.ml.run_full_modeling
 - MAE test regresión: `0.819`.
 - R2 test regresión: `0.378`.
 - KMeans: 3 clusters.
+- Comparación no supervisada exportada en `unsupervised_model_comparison.csv`.
 - Silhouette: `0.772`.
 - Calinski-Harabasz: `2399.797`.
 - Davies-Bouldin: `0.388`.

@@ -40,3 +40,25 @@ class ProjectHooks:
                 "outputs": list(outputs.keys()) if isinstance(outputs, dict) else [],
             }
         )
+
+    @hook_impl
+    def after_pipeline_run(self, run_params: dict, pipeline, catalog) -> None:
+        self._append_event(
+            {
+                "event": "after_pipeline_run",
+                "pipeline_name": run_params.get("pipeline_name") or "__default__",
+                "nodes": len(pipeline.nodes),
+                "status": "success",
+            }
+        )
+
+    @hook_impl
+    def on_node_error(self, error: Exception, node, catalog, inputs, is_async) -> None:
+        self._append_event(
+            {
+                "event": "on_node_error",
+                "node": node.name,
+                "error_type": type(error).__name__,
+                "error_message": str(error),
+            }
+        )
