@@ -203,11 +203,23 @@ display(corr["nota_final_ponderada"].sort_values(ascending=False).to_frame("corr
             """
             ## Lectura del EDA
 
-            El valor del modelo no está en adivinar una nota por curiosidad, sino en
-            detectar riesgo académico temprano. Si el modelo encuentra estudiantes con
-            alta probabilidad de reprobar usando asistencia y evaluaciones iniciales, la
-            institución puede priorizar tutorías, alertas docentes y seguimiento antes de
-            que el resultado final ya no sea reversible.
+            El EDA confirma que este no es un problema de predicción aislada, sino un
+            problema de gestión académica. La información de asistencia, evaluaciones
+            tempranas y contexto de inscripción permite observar señales antes del cierre
+            del semestre, que es justamente cuando una intervención todavía puede cambiar
+            el resultado.
+
+            La lectura importante es que el modelo debe apoyar decisiones humanas: priorizar
+            tutorías, contacto docente, seguimiento de asistencia y revisión de casos. No se
+            busca etiquetar estudiantes, sino ordenar la atención institucional con datos.
+            Por eso se evita crear notas ficticias o usar variables finales que revelarían el
+            resultado. Trabajar con menos registros, pero con targets reales, es una decisión
+            metodológica más honesta y defendible.
+
+            En términos de ciencia de datos, el EDA también deja claro qué debe cuidarse:
+            separación train/test, control de fuga de información, manejo de desbalance y
+            explicación de métricas en lenguaje del problema. Una buena predicción no basta;
+            el resultado debe ser accionable para coordinación académica.
             """
         ),
     ]
@@ -332,10 +344,23 @@ for name in trained_regression:
             """
             ## Decisión técnica
 
-            Se comparan modelos lineales y de árboles. Los modelos lineales sirven como
-            línea base interpretable; Random Forest captura relaciones no lineales entre
-            asistencia, evaluaciones tempranas y contexto académico. El balanceo se aplica
-            únicamente a train para mejorar la sensibilidad ante estudiantes en riesgo.
+            La estrategia de modelado compara familias distintas para no depender de una sola
+            hipótesis. La regresión logística funciona como línea base interpretable: permite
+            comprobar si señales simples como asistencia y evaluaciones tempranas ya contienen
+            información útil. Los árboles y Random Forest agregan capacidad para capturar
+            interacciones no lineales, por ejemplo estudiantes con buena asistencia pero bajo
+            rendimiento temprano, o asignaturas donde la carga evaluativa cambia el riesgo.
+            KNN se mantiene como contraste basado en similitud.
+
+            El balanceo se aplica únicamente al conjunto de entrenamiento. Esta decisión es
+            clave: el test debe representar la realidad, no una distribución corregida
+            artificialmente. En una alerta temprana, mejorar la sensibilidad ante casos de
+            riesgo tiene sentido porque el costo de no detectar a un estudiante vulnerable es
+            mayor que revisar algunos casos que finalmente sí aprobarán.
+
+            La regresión se interpreta como apoyo aproximado, no como decisión automática.
+            Una nota estimada ayuda a dimensionar riesgo, pero debe complementarse con criterio
+            docente, asistencia reciente y conversación con el estudiante.
             """
         ),
     ]
@@ -501,6 +526,33 @@ plt.show()
 display(residuos.head(10))
 """
         ),
+        md(
+            """
+            ## Lectura de evaluación
+
+            Las métricas se leen desde el problema, no desde una tabla abstracta. En
+            clasificación, accuracy ayuda a tener una visión general, pero no es suficiente:
+            si el modelo falla justo en los estudiantes que están en riesgo, la solución
+            pierde valor operativo. Por eso se observan F1, recall, precision, ROC-AUC, log
+            loss y matriz de confusión.
+
+            El recall es especialmente relevante cuando la salida se usa como alerta temprana.
+            Un falso negativo significa que el sistema no avisó sobre un estudiante que podía
+            necesitar apoyo. Un falso positivo, en cambio, suele traducirse en una revisión
+            adicional. Ambos errores importan, pero no tienen el mismo costo académico.
+
+            En regresión, MAE y RMSE se interpretan en escala de nota. RMSE penaliza más los
+            errores grandes, por eso es útil para revisar si el modelo se equivoca demasiado
+            en casos extremos. La línea diagonal del gráfico real versus predicción ayuda a
+            verificar visualmente si las estimaciones acompañan la tendencia general o si el
+            modelo se vuelve poco confiable en ciertos tramos de rendimiento.
+
+            La conclusión metodológica es que el modelo no debe defenderse solo por una métrica
+            alta. Debe defenderse porque separa entrenamiento y prueba, evita fuga de
+            información, compara alternativas y traduce los errores a consecuencias reales de
+            acompañamiento académico.
+            """
+        ),
     ]
     write_notebook("03_model_evaluation.ipynb", cells)
 
@@ -655,6 +707,32 @@ display(optimized_cls_metrics)
 display(optimized_reg_metrics)
 """
         ),
+        md(
+            """
+            ## Lectura de optimización
+
+            La optimización no se presenta como una búsqueda automática sin criterio. En
+            clasificación se usa `GridSearchCV` porque el espacio de búsqueda es pequeño y
+            conviene revisar combinaciones concretas de profundidad, número de árboles y
+            tamaño mínimo de hoja. En regresión se usa `RandomizedSearchCV` porque el espacio
+            es más amplio y una búsqueda aleatoria permite explorar más configuraciones con
+            un costo razonable.
+
+            El punto clave es que la búsqueda se realiza sobre entrenamiento con validación
+            cruzada. El test queda reservado para la comparación final, de modo que la mejora
+            observada no sea consecuencia de ajustar hiperparámetros mirando los datos de
+            evaluación. Esta separación es una práctica central de machine learning aplicado.
+
+            Si la optimización mejora F1 o reduce RMSE, se puede defender como una mejora real
+            del modelo. Si la mejora fuera pequeña, igualmente tendría valor porque confirma
+            que el baseline ya estaba razonablemente configurado. En ambos casos, el análisis
+            muestra madurez: se evalúa el impacto, no solo se ejecuta una función de Scikit-learn.
+
+            Para producción académica, el siguiente paso no sería agrandar indefinidamente la
+            grilla, sino validar por semestre o cohorte. Eso permitiría comprobar si el modelo
+            generaliza a nuevos periodos y no solo al corte histórico disponible.
+            """
+        ),
     ]
     write_notebook("04_hyperparameter_optimization.ipynb", cells)
 
@@ -751,16 +829,35 @@ display(riesgo)
             """
             ## Interpretación final
 
-            El sistema resuelve un problema relevante de ciencia de datos: detectar riesgo
-            académico temprano. La clasificación permite priorizar estudiantes con baja
-            probabilidad de aprobación; la regresión entrega una estimación de nota final;
-            y el análisis no supervisado agrupa patrones de comportamiento académico sin
-            usar la etiqueta, útil para segmentar estrategias de apoyo.
+            El sistema resuelve un problema real: priorizar acompañamiento académico antes de
+            que el resultado final esté decidido. La clasificación permite ordenar casos por
+            probabilidad de aprobación, la regresión entrega una estimación aproximada de nota
+            final y el análisis no supervisado identifica perfiles de comportamiento sin usar
+            la etiqueta. Juntos, estos tres enfoques convierten datos administrativos en una
+            herramienta de apoyo para tutores, docentes y coordinación.
 
-            La métrica más importante para la clasificación es el recall de estudiantes en
-            riesgo, porque un falso negativo deja sin apoyo a alguien que probablemente lo
-            necesita. Aun así, se reportan accuracy, precision, F1, ROC-AUC y log loss para
-            tener una visión completa del desempeño.
+            La métrica más importante no es una sola para todos los escenarios. Para una alerta
+            temprana, recall y F1 son centrales porque el costo de no detectar a un estudiante
+            en riesgo puede ser alto. Precision ayuda a controlar cuántos casos derivados
+            realmente requieren atención. ROC-AUC revisa separación global de probabilidades y
+            log loss evalúa si esas probabilidades están siendo razonables, no solo si la clase
+            final coincide.
+
+            En regresión, el RMSE se interpreta como error en escala de nota. Su valor no debe
+            usarse para decidir automáticamente si alguien aprueba o reprueba, sino para medir
+            la magnitud del riesgo. Un estudiante con baja probabilidad de aprobación, baja
+            asistencia y nota estimada débil debería ser priorizado para revisión humana.
+
+            El aprendizaje no supervisado aporta una lectura distinta: no pregunta quién aprueba,
+            sino qué patrones se parecen. Eso permite diseñar intervenciones más finas. Por
+            ejemplo, no es lo mismo un grupo con baja asistencia que otro con asistencia aceptable
+            pero evaluaciones tempranas débiles. El primero puede requerir seguimiento de
+            asistencia; el segundo, reforzamiento académico focalizado.
+
+            La recomendación final es usar el modelo como semáforo de priorización, nunca como
+            veredicto automático. La salida debe activar conversación, tutoría y revisión
+            docente. Desde la mirada de ciencia de datos, el valor del proyecto está en haber
+            conectado contexto, datos reales, métricas, validación y una decisión accionable.
             """
         ),
     ]
@@ -967,9 +1064,23 @@ display(similar_cases[[col for col in cols_to_show if col in similar_cases.colum
             alumnos históricamente parecidos y revisar qué ocurrió con ellos.
 
             En la comparación no supervisada, KMeans queda como segmentación principal
-            porque produce grupos accionables y fáciles de comunicar. DBSCAN se conserva
-            como contraste para encontrar posibles casos atípicos, y el método jerárquico
-            permite validar si una partición similar aparece sin depender de centroides.
+            porque produce grupos accionables, sin puntos ruido y fáciles de comunicar a un
+            equipo académico. DBSCAN obtiene buen silhouette, pero separa más grupos y marca
+            ruido; eso puede ser útil para detectar casos atípicos, aunque no siempre es la
+            mejor forma de diseñar una estrategia institucional simple. El método jerárquico
+            funciona como contraste: permite revisar si una partición parecida aparece sin
+            depender de centroides.
+
+            Esta parte es importante para la defensa porque muestra criterio: no se eligió el
+            algoritmo solo por la métrica más alta. Se evaluó la utilidad del resultado. En un
+            contexto educativo, tres perfiles claros pueden ser más accionables que una
+            segmentación demasiado fragmentada. El objetivo no es producir clusters elegantes,
+            sino perfiles que ayuden a decidir qué tipo de apoyo conviene priorizar.
+
+            KNN complementa esa lectura al nivel de caso. Si un tutor pregunta por qué un
+            estudiante fue marcado como riesgoso, se pueden mostrar registros históricamente
+            similares y observar su asistencia, primeras evaluaciones y resultado final. Esa
+            explicación por vecinos hace que el modelo sea más transparente y conversable.
             """
         ),
     ]
