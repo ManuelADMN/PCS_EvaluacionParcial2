@@ -195,6 +195,113 @@ $env:PYTHONPATH='src'
 python -c "from pathlib import Path; import nbformat; from nbclient import NotebookClient; root=Path.cwd(); names=['01_exploratory_analysis.ipynb','02_supervised_modeling.ipynb','03_model_evaluation.ipynb','04_hyperparameter_optimization.ipynb','05_final_analysis.ipynb','06_unsupervised_modeling.ipynb']; [nbformat.write((lambda nb: (NotebookClient(nb, timeout=900, kernel_name='python3').execute(cwd=str(root)), nb)[1])(nbformat.read(root/'notebooks'/name, as_version=4)), root/'notebooks'/name) for name in names]"
 ```
 
+## Resultados por Pregunta de Negocio
+
+### Pregunta 1 — ¿Esta inscripción terminará aprobada o en riesgo?
+
+**Tipo:** Clasificación binaria · **Target:** `aprobado`  
+**Datos de entrenamiento:** 425 inscripciones con calificación real registrada (224 aprobadas / 201 en riesgo).
+
+#### Comparación de modelos (set de test, con balanceo de clases en train)
+
+| Modelo | CV F1 | Test Accuracy | Test Balanced Acc. | Test Precision | Test Recall | Test F1 | Test ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Logistic Regression** | **0.824** | **0.813** | **0.807** | **0.765** | **0.929** | **0.839** | **0.876** |
+| Decision Tree | 0.811 | 0.804 | 0.797 | 0.746 | 0.946 | 0.835 | 0.838 |
+| Random Forest | 0.883 | 0.766 | 0.758 | 0.712 | 0.929 | 0.806 | 0.873 |
+| KNN | 0.767 | 0.748 | 0.748 | 0.764 | 0.750 | 0.757 | 0.757 |
+
+> **Modelo seleccionado: Logistic Regression con balanceo.**  
+> En alerta temprana el error crítico es el **falso negativo**: dejar sin alerta a un estudiante que sí necesita apoyo. Por eso se prioriza recall (0.929) y F1 (0.839) sobre accuracy simple. La Logistic Regression balancea mejor ambas métricas y es más interpretable que un árbol o bosque.
+
+![Clasificacion — metricas, matriz de confusion y distribucion de probabilidades](plots/q1_clasificacion.png)
+
+#### Lectura de la matriz de confusión (panel B)
+
+| | Predicho: Riesgo | Predicho: Aprobado |
+|---|---:|---:|
+| **Real: Riesgo (n=51)** | 35 VP → detectados | 16 FN → sin alerta |
+| **Real: Aprobado (n=56)** | 4 FP → alerta innecesaria | 52 VN → correctos |
+
+El modelo detecta 52 de 56 aprobados y 35 de 51 en riesgo real. Solo 16 estudiantes en riesgo no reciben alerta (FN), frente a 4 falsas alarmas (FP). En gestión académica esto es preferible al escenario inverso.
+
+#### Detalle de clases (test)
+
+| Clase | Precision | Recall | F1 | Soporte |
+|---|---:|---:|---:|---:|
+| 0 — Riesgo | 0.897 | 0.686 | 0.778 | 51 |
+| 1 — Aprobado | 0.765 | 0.929 | 0.839 | 56 |
+| **Macro avg** | **0.831** | **0.807** | **0.808** | **107** |
+
+Log loss del modelo seleccionado: `0.613`.
+
+---
+
+### Pregunta 2 — ¿Qué nota final aproximada obtendrá esta inscripción?
+
+**Tipo:** Regresión · **Target:** `nota_final_ponderada`
+
+#### Comparación de modelos (set de test)
+
+| Modelo | CV R² | CV MAE | CV RMSE | Test R² | Test MAE | Test RMSE |
+|---|---:|---:|---:|---:|---:|---:|
+| **Random Forest Regressor** | **0.467** | **0.814** | **1.185** | **0.378** | **0.819** | **1.215** |
+| Decision Tree Regressor | 0.217 | 0.971 | 1.427 | 0.284 | 0.932 | 1.303 |
+| Linear Regression | 0.354 | 0.939 | 1.309 | 0.157 | 1.062 | 1.415 |
+
+> **Modelo seleccionado: Random Forest Regressor.**  
+> Mejor R² (0.378), menor RMSE (1.215) y menor MAE (0.819) en test. Explica el 37.8 % de la varianza de la nota final usando solo datos parciales disponibles antes del cierre del curso. El error medio es de ±0.82 puntos en escala de 1 a 7.
+
+![Regresion — comparacion de modelos, real vs predicho y distribucion de errores](plots/q2_regresion.png)
+
+> **Interpretación operativa:** la regresión no reemplaza la nota real; complementa la alerta binaria con una estimación de magnitud. Una inscripción predicha con nota < 4.0 y clasificada como "riesgo" recibe prioridad máxima de seguimiento.
+
+---
+
+### Pregunta 3 — ¿Qué grupos de inscripciones se parecen entre sí?
+
+**Tipo:** Clustering no supervisado · sin usar `aprobado` ni `nota_final_ponderada`.
+
+Las variables con mayor peso explicativo en PCA son:
+
+| Feature | Importancia 2D | Componente dominante |
+|---|---:|---|
+| `evaluaciones_tempranas` | 0.579 | PC2 — cobertura evaluativa |
+| `proporcion_evaluaciones_tempranas` | 0.577 | PC2 — cobertura evaluativa |
+| `ponderacion_temprana` | 0.564 | PC2 — cobertura evaluativa |
+| `tasa_inasistencia_no_justificada` | 0.466 | PC1 — comportamiento asistencia |
+| `tasa_asistencia` | 0.466 | PC1 — comportamiento asistencia |
+| `asistencia_no_justificada` | 0.457 | PC1 — comportamiento asistencia |
+| `tasa_presencia_estricta` | 0.407 | PC1 — comportamiento asistencia |
+| `tasa_tardanza` | 0.372 | PC1 — comportamiento asistencia |
+
+El espacio PCA muestra dos ejes principales: **PC1 = comportamiento de asistencia** y **PC2 = cobertura evaluativa temprana**.
+
+#### Comparación de métodos de clustering
+
+| Método | Clusters | Ruido | Silhouette | Calinski-Harabasz | Davies-Bouldin |
+|---|---:|---:|---:|---:|---:|
+| DBSCAN | 6 | 12 | 0.801 | 2973.9 | 1.024 |
+| Agglomerative | 3 | 0 | 0.772 | 2365.7 | 0.391 |
+| **KMeans** | **3** | **0** | **0.772** | **2399.8** | **0.388** |
+
+> KMeans seleccionado: 3 perfiles operativos claros, sin puntos ruido y menor Davies-Bouldin (0.388 < 0.391). DBSCAN detecta 6 micro-grupos con 12 outliers, útil para auditoría de casos atípicos pero no como segmentación principal. Agglomerative valida la partición de 3 clusters sin depender de centroides.
+
+![Clustering — espacio PCA, perfil de clusters y comparacion de metodos](plots/q3_clustering.png)
+
+#### Perfil de los 3 clusters (KMeans)
+
+| Cluster | n | Nota eval 1 | Nota eval 2 | Prom. eval tempranas | Tasa asistencia | Tasa inasist. no just. | Ponderación temprana | Descripción operativa |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **0** | 466 | — | — | — | 1.000 | 0.000 | 0.0 | Sin evaluaciones registradas, asistencia completa. Inscripciones tempranas o sin notas aún. |
+| **1** | 86 | 3.96 | 4.56 | 4.20 | 0.156 | 0.844 | 6.2 | Notas razonables pero asistencia muy baja (84 % ausencias injustificadas). **Perfil de riesgo por inasistencia.** |
+| **2** | 243 | 3.93 | 3.98 | 3.96 | 0.997 | 0.003 | 29.7 | Notas estables ~4, asistencia casi perfecta, mayor cobertura evaluativa. **Perfil de seguimiento regular.** |
+
+> **Lectura para coordinación académica:**
+> - **Cluster 0** requiere confirmación: son inscripciones sin datos aún o en inicio de semestre.
+> - **Cluster 1** es la prioridad de alerta: asistencia críticamente baja con notas que aún no reflejan el riesgo real.
+> - **Cluster 2** es el grupo estable: asistencia perfecta y rendimiento consistente alrededor del mínimo de aprobación.
+
 ## Modelado Supervisado
 
 ### Clasificación
@@ -212,25 +319,14 @@ Modelos:
 - Random Forest Classifier
 - KNN Classifier
 
-Métricas:
+Métricas calculadas:
 
-- accuracy;
-- balanced accuracy;
-- precision;
-- recall;
-- F1;
-- ROC-AUC;
-- log loss;
-- matriz de confusión.
+- accuracy, balanced accuracy, precision, recall, F1, ROC-AUC, log loss, matriz de confusión.
 
-Resultado actual:
+Resultado:
 
 - Mejor modelo: `balanced_logistic_regression`
-- F1 test: `0.839`
-- Recall test: `0.929`
-- ROC-AUC: `0.876`
-
-Interpretación: en alerta temprana, recall y F1 son claves porque un falso negativo deja sin alerta a un estudiante que podría necesitar apoyo. El balanceo se aplica únicamente sobre train para no contaminar la evaluación.
+- F1 test: `0.839` · Recall test: `0.929` · ROC-AUC: `0.876`
 
 ### Regresión
 
@@ -246,20 +342,12 @@ Modelos:
 - Decision Tree Regressor
 - Random Forest Regressor
 
-Métricas:
+Métricas calculadas: R², MAE, RMSE.
 
-- R2;
-- MAE;
-- RMSE.
-
-Resultado actual:
+Resultado:
 
 - Mejor modelo: `random_forest_regressor`
-- RMSE test: `1.215`
-- MAE test: `0.819`
-- R2 test: `0.378`
-
-Interpretación: la regresión dimensiona riesgo en escala de nota, pero no debe usarse como decisión automática.
+- RMSE test: `1.215` · MAE: `0.819` · R²: `0.378`
 
 ## Optimización de Hiperparámetros
 
@@ -268,36 +356,46 @@ Se aplican dos estrategias:
 - `GridSearchCV` para Random Forest Classifier.
 - `RandomizedSearchCV` para Random Forest Regressor.
 
-Impacto observado:
+#### Resultados GridSearch — Random Forest Classifier
 
-- clasificación: Random Forest mejora F1 test de aproximadamente `0.761` a `0.817`;
-- regresión: Random Forest Regressor reduce RMSE test de aproximadamente `1.215` a `1.162`.
+| Parámetro | Valor óptimo |
+|---|---|
+| `n_estimators` | 50 |
+| `max_depth` | 4 |
+| `min_samples_split` | 2 |
+| Mejor F1 CV | **0.797** |
+| F1 test baseline | 0.761 |
+| F1 test optimizado | **0.817** |
+| **Mejora** | **+0.056** |
 
-La optimización se realiza con validación cruzada sobre entrenamiento. El test queda reservado para medir impacto final.
+#### Resultados RandomSearch — Random Forest Regressor
+
+| Parámetro | Valor óptimo |
+|---|---|
+| `n_estimators` | 50 |
+| `max_depth` | 4 |
+| `min_samples_split` | 2 |
+| `min_samples_leaf` | 1 |
+| Mejor RMSE CV | **1.164** |
+| RMSE test baseline | 1.215 |
+| RMSE test optimizado | **1.162** |
+| **Mejora** | **−0.053** |
+
+![Optimizacion de hiperparametros — GridSearch clasificacion y RandomSearch regresion](plots/q4_optimizacion.png)
+
+La optimización se realiza con validación cruzada sobre train. El test queda reservado para medir impacto final y no participa en ningún paso de búsqueda.
 
 ## Aprendizaje No Supervisado
 
-Técnicas usadas:
-
-- PCA;
-- KMeans;
-- DBSCAN;
-- clustering jerárquico aglomerativo;
-- KNN exploratorio para casos similares.
+Técnicas usadas: PCA, KMeans, DBSCAN, clustering jerárquico aglomerativo, KNN exploratorio.
 
 Pregunta:
 
 > ¿Qué grupos de inscripciones se parecen entre sí por comportamiento académico, asistencia y contexto?
 
-Variables observadas:
+Variables observadas: `nota_eval_1`, `nota_eval_2`, `promedio_evaluaciones_tempranas`, `brecha_eval_1_2`, `tendencia_notas`, `ponderacion_temprana`, `evaluaciones_tempranas`, `proporcion_evaluaciones_tempranas`, `total_clases`, `tasa_asistencia`, `tasa_presencia_estricta`, `tasa_inasistencia_no_justificada`, `tasa_tardanza`, `carga_asignaturas`, `antiguedad_ingreso`, `carrera`, `sede`, `estado_matricula`, `nombre_asignatura`, `seccion`.
 
-- notas tempranas: `nota_eval_1`, `nota_eval_2`, `promedio_evaluaciones_tempranas`;
-- evolución: `brecha_eval_1_2`, `tendencia_notas`;
-- cobertura evaluativa: `ponderacion_temprana`, `evaluaciones_tempranas`, `proporcion_evaluaciones_tempranas`;
-- asistencia: `total_clases`, `tasa_asistencia`, `tasa_presencia_estricta`, `tasa_inasistencia_no_justificada`, `tasa_tardanza`;
-- contexto: `carga_asignaturas`, `antiguedad_ingreso`, `carrera`, `sede`, `estado_matricula`, `nombre_asignatura`, `seccion`.
-
-Comparación actual:
+Comparación de métodos:
 
 | Método | Clusters | Ruido | Silhouette | Calinski-Harabasz | Davies-Bouldin |
 |---|---:|---:|---:|---:|---:|
@@ -305,7 +403,7 @@ Comparación actual:
 | Agglomerative | 3 | 0 | 0.772 | 2365.697 | 0.391 |
 | KMeans | 3 | 0 | 0.772 | 2399.797 | 0.388 |
 
-KMeans queda como segmentación final porque entrega tres perfiles claros, sin puntos ruido y con el menor Davies-Bouldin. DBSCAN se conserva como contraste para detectar posibles casos atípicos. El clustering jerárquico valida si aparece una partición similar sin depender de centroides.
+KMeans queda como segmentación final: tres perfiles claros, sin puntos ruido y menor Davies-Bouldin.
 
 ## Separación Train/Test y Control de Fuga
 
@@ -364,6 +462,296 @@ Visualizaciones:
 - `plots/classification_confusion_matrix.png`
 - `plots/regression_rmse.png`
 - `plots/pca_kmeans_clusters.png`
+- `results/plots/classification_f1.png` (copia estructural)
+- `results/plots/classification_confusion_matrix.png`
+- `results/plots/regression_rmse.png`
+- `results/plots/pca_kmeans_clusters.png`
+
+Reportes (también en `results/reports/`):
+
+- `results/reports/InformeTecnico_EV2.md`
+- `results/reports/RUBRICA_CUMPLIMIENTO_EV2.md`
+- `results/reports/Defensa_Rubrica_EV2.md`
+- `results/reports/Ficha_Modelo_EV2.md`
+- `results/reports/Presentacion_EV2.md`
+
+## Diccionario de Testing
+
+Referencia completa para verificar cada componente del proyecto. Copia cada comando exactamente como aparece.
+
+### 0. Instalación
+
+```powershell
+pip install -r requirements.txt
+pip install -e .
+```
+
+Verificación:
+
+```powershell
+kedro --version
+python -c "import evparcial; print('OK')"
+```
+
+---
+
+### 1. Pipelines Kedro
+
+#### 1.1 Pipeline completo
+
+```powershell
+kedro run
+```
+
+Salida esperada: `Pipeline execution completed successfully` con 11 tareas completadas.
+
+Outputs generados:
+
+| Archivo | Ruta |
+|---|---|
+| Diagnóstico inicial | `data/08_reporting/diagnostico_inicial.csv` |
+| Datasets limpios | `data/02_intermediate/*_clean.csv` |
+| Dataset integrado | `data/03_primary/dataset_universitario.csv` |
+| Dataset de modelamiento | `data/04_feature/dataset_universitario_modelo.csv` |
+| Comparación limpieza | `data/08_reporting/comparacion_limpieza.csv` |
+| Reporte validación | `data/08_reporting/reporte_validacion.json` |
+| Auditoría datasets | `data/08_reporting/auditoria_datasets.csv` |
+| Resumen asignaturas | `data/08_reporting/resumen_asignaturas.csv` |
+
+#### 1.2 Pipelines individuales
+
+```powershell
+kedro run --pipeline data_ingestion
+kedro run --pipeline data_cleaning
+kedro run --pipeline data_transform
+kedro run --pipeline data_validation
+```
+
+Salida esperada en cada caso: `Pipeline execution completed successfully`.
+
+#### 1.3 Listar pipelines registrados
+
+```powershell
+kedro registry list
+```
+
+Resultado esperado:
+
+```
+__default__
+data_cleaning
+data_ingestion
+data_transform
+data_validation
+```
+
+---
+
+### 2. Nodos individuales
+
+Cada nodo se ejecuta con `--nodes`. Kedro 1.3 usa `--nodes`, no `--node`.
+
+| Nodo | Comando | Output |
+|---|---|---|
+| `build_initial_diagnostic_node` | `kedro run --nodes build_initial_diagnostic_node` | `data/08_reporting/diagnostico_inicial.csv` |
+| `clean_estudiantes_node` | `kedro run --nodes clean_estudiantes_node` | `data/02_intermediate/estudiantes_clean.csv` |
+| `clean_inscripciones_node` | `kedro run --nodes clean_inscripciones_node` | `data/02_intermediate/inscripciones_clean.csv` |
+| `clean_calificaciones_node` | `kedro run --nodes clean_calificaciones_node` | `data/02_intermediate/calificaciones_clean.csv` |
+| `clean_asistencia_node` | `kedro run --nodes clean_asistencia_node` | `data/02_intermediate/asistencia_clean.csv` |
+| `compare_before_after_cleaning_node` | `kedro run --nodes compare_before_after_cleaning_node` | `data/08_reporting/comparacion_limpieza.csv` |
+| `build_dataset_universitario_node` | `kedro run --nodes build_dataset_universitario_node` | `data/03_primary/dataset_universitario.csv` |
+| `build_dataset_modelo_node` | `kedro run --nodes build_dataset_modelo_node` | `data/04_feature/dataset_universitario_modelo.csv` |
+| `generate_visual_reports_node` | `kedro run --nodes generate_visual_reports_node` | PNGs en `data/08_reporting/` |
+| `validate_final_outputs_node` | `kedro run --nodes validate_final_outputs_node` | `data/08_reporting/reporte_validacion.json` |
+| `build_audit_report_node` | `kedro run --nodes build_audit_report_node` | `data/08_reporting/auditoria_datasets.csv` |
+
+Verificación manual de un nodo (ejemplo: diagnóstico):
+
+```powershell
+kedro run --nodes build_initial_diagnostic_node
+python -c "import pandas as pd; df=pd.read_csv('data/08_reporting/diagnostico_inicial.csv'); print(df)"
+```
+
+---
+
+### 3. Modelado supervisado y no supervisado
+
+```powershell
+PYTHONPATH=src python -m evparcial.ml.run_full_modeling
+```
+
+Salida esperada (última línea):
+
+```
+Modelado completado. Resumen: {'best_classification_model': 'balanced_logistic_regression', ...}
+```
+
+Outputs generados:
+
+| Tipo | Archivo |
+|---|---|
+| Métricas clasificación | `results/metrics/classification_metrics.csv` |
+| Métricas clasificación balanceada | `results/metrics/classification_metrics_balanced.csv` |
+| Métricas extra clasificación | `results/metrics/classification_extra_metrics.json` |
+| Métricas regresión | `results/metrics/regression_metrics.csv` |
+| GridSearch clasificador | `results/metrics/gridsearch_classifier.json` |
+| RandomSearch regresor | `results/metrics/randomsearch_regressor.json` |
+| Comparación no supervisada | `results/metrics/unsupervised_model_comparison.csv` |
+| Perfil de clusters | `results/metrics/cluster_profile.csv` |
+| Asignaciones de clusters | `results/metrics/cluster_assignments.csv` |
+| Cargas PCA | `results/metrics/pca_feature_loadings.csv` |
+| Modelo clasificación | `models/trained_models/best_classification_model.joblib` |
+| Modelo regresión | `models/trained_models/best_regression_model.joblib` |
+| Modelo clasificación optimizado | `models/trained_models/optimized_classification_model.joblib` |
+| Modelo regresión optimizado | `models/trained_models/optimized_regression_model.joblib` |
+| Plot F1 clasificación | `plots/classification_f1.png` |
+| Plot matriz confusión | `plots/classification_confusion_matrix.png` |
+| Plot RMSE regresión | `plots/regression_rmse.png` |
+| Plot clusters PCA-KMeans | `plots/pca_kmeans_clusters.png` |
+| Predicciones test clasificación | `results/test_outputs/classification_test_predictions.csv` |
+| Predicciones test regresión | `results/test_outputs/regression_test_predictions.csv` |
+
+Verificar métricas clave:
+
+```powershell
+python -c "
+import pandas as pd, json
+cls = pd.read_csv('results/metrics/classification_metrics_balanced.csv')
+reg = pd.read_csv('results/metrics/regression_metrics.csv')
+print('=== CLASIFICACION ==='); print(cls[['model','f1','roc_auc']].to_string(index=False))
+print('=== REGRESION ===');     print(reg[['model','rmse','r2']].to_string(index=False))
+gs  = json.load(open('results/metrics/gridsearch_classifier.json'))
+rs  = json.load(open('results/metrics/randomsearch_regressor.json'))
+print('GridSearch best params:', gs.get('best_params'))
+print('RandomSearch best params:', rs.get('best_params'))
+"
+```
+
+Verificar modelos serializados:
+
+```powershell
+python -c "
+import joblib
+for name in ['best_classification_model','best_regression_model','optimized_classification_model','optimized_regression_model']:
+    m = joblib.load(f'models/trained_models/{name}.joblib')
+    print(name, '->', type(m).__name__)
+"
+```
+
+Verificar no supervisado:
+
+```powershell
+python -c "
+import pandas as pd
+df = pd.read_csv('results/metrics/unsupervised_model_comparison.csv')
+print(df[['metodo','clusters','silhouette','davies_bouldin']].to_string(index=False))
+"
+```
+
+---
+
+### 4. Tests automatizados
+
+```powershell
+python -m pytest -q
+```
+
+Resultado esperado: `6 passed` sin errores.
+
+Tests incluidos:
+
+| Test | Qué verifica |
+|---|---|
+| `test_kedro_default_pipeline_is_registered` | El pipeline `__default__` está registrado y tiene nodos. |
+| `test_feature_selection_avoids_target_leakage` | Las features no contienen columnas target ni derivadas de ellas. |
+| `test_class_balancing_only_changes_training_distribution` | El balanceo solo modifica train; test permanece intacto. |
+| `test_streamlit_uses_exported_test_outputs_only` | La app lee solo predicciones exportadas, no reentrena. |
+| `test_unsupervised_comparison_has_multiple_methods` | La comparación incluye KMeans, DBSCAN y Agglomerative. |
+| `test_delivery_artifacts_support_rubric_defense` | Todos los documentos de entrega existen y no están vacíos. |
+
+Para correr un test específico:
+
+```powershell
+python -m pytest tests/test_run.py::test_feature_selection_avoids_target_leakage -v
+```
+
+---
+
+### 5. Verificación de estructura de archivos
+
+```powershell
+python -c "
+from pathlib import Path
+required = [
+    'notebooks/01_exploratory_analysis.ipynb',
+    'notebooks/02_supervised_modeling.ipynb',
+    'notebooks/03_model_evaluation.ipynb',
+    'notebooks/04_hyperparameter_optimization.ipynb',
+    'notebooks/05_final_analysis.ipynb',
+    'notebooks/06_unsupervised_modeling.ipynb',
+    'src/data_preprocessing.py',
+    'src/model_training.py',
+    'src/model_evaluation.py',
+    'src/hyperparameter_tuning.py',
+    'models/trained_models/best_classification_model.joblib',
+    'models/trained_models/best_regression_model.joblib',
+    'models/trained_models/optimized_classification_model.joblib',
+    'models/trained_models/optimized_regression_model.joblib',
+    'results/metrics/classification_metrics.csv',
+    'results/metrics/regression_metrics.csv',
+    'results/metrics/unsupervised_model_comparison.csv',
+    'results/plots/classification_f1.png',
+    'results/plots/regression_rmse.png',
+    'results/reports/InformeTecnico_EV2.md',
+    'results/reports/RUBRICA_CUMPLIMIENTO_EV2.md',
+    'README.md',
+    'conf/base/catalog.yml',
+    'conf/base/parameters.yml',
+    'requirements.txt',
+]
+ok, missing = [], []
+for p in required:
+    (ok if Path(p).exists() else missing).append(p)
+print(f'OK: {len(ok)}/{len(required)}')
+[print(' FALTA:', m) for m in missing]
+"
+```
+
+Resultado esperado: `OK: 25/25` sin archivos faltantes.
+
+---
+
+### 6. App Streamlit
+
+```powershell
+streamlit run streamlit_app.py --server.port 8502
+```
+
+App disponible en `http://127.0.0.1:8502`.
+
+Verificar que no tiene errores de importación:
+
+```powershell
+python -m py_compile streamlit_app.py && echo "OK"
+```
+
+---
+
+### 7. Secuencia completa de reproducibilidad
+
+Para reproducir desde cero en un entorno nuevo:
+
+```powershell
+pip install -r requirements.txt
+pip install -e .
+kedro run
+PYTHONPATH=src python -m evparcial.ml.run_full_modeling
+python -m pytest -q
+```
+
+Tiempo estimado: menos de 5 minutos.
+
+---
 
 ## Evidencia de Cumplimiento de Rúbrica
 

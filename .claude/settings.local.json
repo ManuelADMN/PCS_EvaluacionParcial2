@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest -q)",
+      "Bash(python -c ' *)",
+      "Bash(kedro registry *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(PYTHONPATH=src python scripts/gen_readme_plots.py)"
+    ]
+  }
+}
