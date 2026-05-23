@@ -215,9 +215,10 @@ def build_dataset_universitario(
     resumen_asignaturas["asistencia_promedio"] = resumen_asignaturas[
         "asistencia_promedio"
     ].round(4)
-    resumen_asignaturas["tasa_aprobacion"] = resumen_asignaturas[
-        "tasa_aprobacion"
-    ].round(4)
+    resumen_asignaturas["tasa_aprobacion"] = pd.to_numeric(
+        resumen_asignaturas["tasa_aprobacion"],
+        errors="coerce",
+    ).round(4)
 
     return dataset, resumen_asignaturas
 

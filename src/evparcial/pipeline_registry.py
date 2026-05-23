@@ -7,6 +7,7 @@ from evparcial.pipelines import (
     data_ingestion,
     data_transform,
     data_validation,
+    modeling,
 )
 
 
@@ -16,11 +17,13 @@ def register_pipelines() -> dict[str, Pipeline]:
     cleaning = data_cleaning.create_pipeline()
     transform = data_transform.create_pipeline()
     validation = data_validation.create_pipeline()
+    model = modeling.create_pipeline()
 
     return {
         "data_ingestion": ingestion,
         "data_cleaning": cleaning,
         "data_transform": transform,
         "data_validation": validation,
-        "__default__": ingestion + cleaning + transform + validation,
+        "modeling": model,
+        "__default__": ingestion + cleaning + transform + validation + model,
     }

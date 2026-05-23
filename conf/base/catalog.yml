@@ -115,3 +115,65 @@ auditoria_datasets:
   save_args:
     index: false
     encoding: latin1
+
+classification_model_input:
+  type: pandas.CSVDataset
+  filepath: data/05_model_input/classification_model_input.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1
+
+regression_model_input:
+  type: pandas.CSVDataset
+  filepath: data/05_model_input/regression_model_input.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1
+
+classification_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/classification_model.pkl
+
+regression_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/regression_model.pkl
+
+classification_model_output:
+  type: pandas.CSVDataset
+  filepath: data/07_model_output/classification_predictions.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1
+
+regression_model_output:
+  type: pandas.CSVDataset
+  filepath: data/07_model_output/regression_predictions.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1
+
+classification_model_metrics_kedro:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/classification_model_metrics_kedro.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1
+
+regression_model_metrics_kedro:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/regression_model_metrics_kedro.csv
+  load_args:
+    encoding: latin1
+  save_args:
+    index: false
+    encoding: latin1

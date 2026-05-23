@@ -1,8 +1,11 @@
 # EV Parcial 2 - SCY1101
+### Hecho por: Manuel Diaz Mancilla
+
 
 ## Guia de presentacion y defensa
 
 Proyecto de ciencia de datos desarrollado con Kedro, Scikit-learn y Streamlit para una solucion de **alerta temprana de riesgo academico universitario**.
+
 
 La pregunta central es:
 

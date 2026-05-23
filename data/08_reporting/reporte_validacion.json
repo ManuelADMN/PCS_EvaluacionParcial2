@@ -22,17 +22,17 @@
     },
     "codigo_asignatura": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "nombre_asignatura": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "seccion": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "semestre": {
@@ -47,27 +47,27 @@
     },
     "docente": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "nombre": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "rut": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "carrera": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "sede": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "anio_ingreso": {
@@ -77,12 +77,12 @@
     },
     "email": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "estado_matricula": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "nota_promedio": {
@@ -237,12 +237,12 @@
     },
     "resultado_academico": {
       "esperado": "string",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "riesgo_academico": {
       "esperado": "object",
-      "real": "str",
+      "real": "object",
       "coincide": true
     },
     "aprobado": {

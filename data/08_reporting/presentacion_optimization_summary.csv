@@ -1,3 +1,0 @@
-modelo,metodo,metrica,baseline,optimizado,delta,best_params
-RandomForestClassifier,GridSearchCV,F1 test,0.782608695652174,0.7903225806451613,0.007713884992987308,"{""model__max_depth"": 4, ""model__min_samples_split"": 2, ""model__n_estimators"": 100}"
-RandomForestRegressor,RandomizedSearchCV,RMSE test,1.2186966904884389,1.1696554482076056,-0.049041242280833286,"{""model__n_estimators"": 50, ""model__min_samples_split"": 2, ""model__min_samples_leaf"": 1, ""model__max_depth"": 4}"

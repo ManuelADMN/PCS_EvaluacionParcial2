@@ -1,5 +1,0 @@
-check,estado,detalle
-clasificacion_sin_columnas_leakage,OK,sin columnas filtradas
-regresion_sin_columnas_leakage,OK,sin columnas filtradas
-dataset_04_feature_sin_onehot_de_targets_derivados,OK,sin one-hot derivado del target
-imputacion_dentro_de_pipeline,OK,select_features conserva nulos; SimpleImputer se ajusta dentro del Pipeline sobre train/CV
