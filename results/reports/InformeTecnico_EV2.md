@@ -130,7 +130,7 @@ Métricas utilizadas:
 
 Se prioriza RMSE para penalizar errores grandes en la predicción de nota, ya que un error alto puede afectar decisiones académicas.
 
-Resultado principal: Random Forest Regressor obtiene el mejor desempeño de regresión con RMSE de test de 1.215, MAE de 0.819 y R² de 0.378. Esta métrica es más baja que versiones anteriores porque ya no se entrena con targets fabricados ni con la nota final indirectamente disponible. La regresión se interpreta como apoyo aproximado para estimar desempeño, no como mecanismo automático de decisión.
+Resultado principal: Random Forest Regressor obtiene el mejor desempeño de regresión con RMSE de test de 1.219, MAE de 0.820 y R² de 0.374. Esta métrica es más baja que versiones anteriores porque ya no se entrena con targets fabricados ni con la nota final indirectamente disponible. La regresión se interpreta como apoyo aproximado para estimar desempeño, no como mecanismo automático de decisión.
 
 ---
 
@@ -169,7 +169,7 @@ Los hiperparámetros optimizados incluyen:
 
 El impacto se analiza comparando la métrica de validación cruzada antes y después de la búsqueda.
 
-Impacto observado: en clasificación, GridSearchCV mejora el F1 de test de Random Forest de 0.761 a 0.817. En regresión, RandomizedSearchCV reduce el RMSE de test de Random Forest Regressor de 1.215 a 1.162. Esto muestra que la optimización aporta mejora real sin cambiar la definición del problema ni introducir variables con fuga.
+Impacto observado: en clasificación, GridSearchCV mejora el F1 de test de Random Forest de 0.783 a 0.790. En regresión, RandomizedSearchCV reduce el RMSE de test de Random Forest Regressor de 1.219 a 1.170. Esto muestra que la optimización aporta mejora real sin cambiar la definición del problema ni introducir variables con fuga.
 
 El proyecto también incorpora callbacks de Kedro en `src/evparcial/hooks.py`, dejando una bitácora de ejecución en `data/08_reporting/kedro_callbacks_log.jsonl`. Esto aporta trazabilidad operacional del pipeline.
 

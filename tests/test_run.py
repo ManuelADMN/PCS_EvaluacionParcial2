@@ -46,6 +46,24 @@ def test_feature_selection_avoids_target_leakage() -> None:
     assert not y_reg.isna().any()
 
 
+def test_feature_selection_does_not_impute_before_split() -> None:
+    from evparcial.ml.data_preprocessing import select_features
+
+    df = pd.read_csv("data/03_primary/dataset_universitario.csv", encoding="latin1")
+    X_cls, _, _, _ = select_features(df, task="classification")
+
+    # Missing predictors are expected to be handled by sklearn Pipeline imputers,
+    # fitted only on train/CV folds. They should not be globally filled here.
+    assert X_cls.isna().sum().sum() > 0
+
+
+def test_model_dataset_does_not_expose_encoded_target_derivatives() -> None:
+    df = pd.read_csv("data/04_feature/dataset_universitario_modelo.csv", encoding="latin1")
+
+    forbidden_prefixes = ("riesgo_academico_", "resultado_academico_")
+    assert not any(column.startswith(forbidden_prefixes) for column in df.columns)
+
+
 def test_class_balancing_only_changes_training_distribution() -> None:
     from evparcial.ml.data_preprocessing import (
         balance_classification_training_data,

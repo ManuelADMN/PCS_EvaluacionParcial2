@@ -5,8 +5,8 @@
     "model__min_samples_leaf": 1,
     "model__max_depth": 4
   },
-  "best_score_neg_rmse_cv": -1.163875527786024,
-  "baseline_random_forest_test_rmse": 1.2149024019393853,
-  "optimized_random_forest_test_rmse": 1.1621758046675166,
-  "test_rmse_delta": -0.05272659727186868
+  "best_score_neg_rmse_cv": -1.1619974609391275,
+  "baseline_random_forest_test_rmse": 1.2186966904884389,
+  "optimized_random_forest_test_rmse": 1.1696554482076056,
+  "test_rmse_delta": -0.049041242280833286
 }

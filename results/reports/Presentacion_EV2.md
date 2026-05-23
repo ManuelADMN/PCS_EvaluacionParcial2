@@ -52,9 +52,9 @@ Para clasificación se reportan accuracy, balanced accuracy, precision, recall, 
 
 Para regresión se reportan MAE, RMSE y R2. RMSE se interpreta en escala de nota y penaliza errores grandes.
 
-Resultado principal de clasificación: `balanced_logistic_regression`, F1 test cercano a `0.839`, recall test cercano a `0.929` y ROC-AUC cercano a `0.876`.
+Resultado principal de clasificación: `balanced_logistic_regression`, F1 test cercano a `0.839`, recall test cercano a `0.929` y ROC-AUC cercano a `0.873`.
 
-Resultado principal de regresión: `random_forest_regressor`, RMSE test cercano a `1.215`.
+Resultado principal de regresión: `random_forest_regressor`, RMSE test cercano a `1.219`.
 
 ## 6. Optimización
 
@@ -62,8 +62,8 @@ Se aplica `GridSearchCV` para Random Forest Classifier y `RandomizedSearchCV` pa
 
 Impacto:
 
-- Random Forest de clasificación mejora F1 test de aproximadamente `0.761` a `0.817`.
-- Random Forest de regresión reduce RMSE test de aproximadamente `1.215` a `1.162`.
+- Random Forest de clasificación mejora F1 test de aproximadamente `0.783` a `0.790`.
+- Random Forest de regresión reduce RMSE test de aproximadamente `1.219` a `1.170`.
 
 ## 7. Aprendizaje no supervisado
 

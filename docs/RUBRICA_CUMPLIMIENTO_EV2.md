@@ -23,11 +23,11 @@ El proyecto aborda una alerta temprana académica para priorizar apoyo estudiant
 
 ## Métricas finales
 
-- Clasificación balanceada: Logistic Regression, F1 test 0.839, recall 0.929, ROC-AUC 0.876.
-- Clasificación no balanceada: Random Forest, F1 test 0.761, ROC-AUC 0.875.
-- Regresión: Random Forest Regressor, RMSE test 1.215, MAE 0.819, R2 0.378.
-- Optimización clasificación: Random Forest sube F1 test de 0.761 a 0.817.
-- Optimización regresión: Random Forest Regressor baja RMSE test de 1.215 a 1.162.
+- Clasificación balanceada: Logistic Regression, F1 test 0.839, recall 0.929, ROC-AUC 0.873.
+- Clasificación no balanceada: Random Forest, F1 test 0.783, ROC-AUC 0.865.
+- Regresión: Random Forest Regressor, RMSE test 1.219, MAE 0.820, R2 0.374.
+- Optimización clasificación: Random Forest sube F1 test de 0.783 a 0.790.
+- Optimización regresión: Random Forest Regressor baja RMSE test de 1.219 a 1.170.
 - No supervisado: comparación PCA + KMeans, DBSCAN y Agglomerative; KMeans queda como segmentación final con 3 clusters, silhouette 0.772.
 
 ## Nota metodológica

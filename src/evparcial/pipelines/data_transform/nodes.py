@@ -227,14 +227,54 @@ def build_dataset_modelo(
     numeric_columns_to_scale: list[str],
     categorical_columns_to_encode: list[str],
 ) -> pd.DataFrame:
-    base = dataset_universitario.copy()
+    """Construye un dataset de modelado sin exponer predictores filtrados.
 
-    scaled = min_max_scale(base, numeric_columns_to_scale)
+    El archivo puede conservar targets para analisis, pero no crea features
+    escaladas/codificadas desde columnas que revelan el resultado final.
+    """
+    leakage_columns = {
+        "nota_promedio",
+        "nota_minima",
+        "nota_maxima",
+        "nota_final_ponderada",
+        "resultado_academico",
+        "riesgo_academico",
+        "aprobado",
+    }
+    metadata_columns = [
+        "id_inscripcion",
+        "id_estudiante",
+        "codigo_asignatura",
+        "nombre",
+        "rut",
+        "email",
+        "docente",
+    ]
+    target_columns = ["aprobado", "nota_final_ponderada"]
+
+    safe_numeric = [
+        col
+        for col in numeric_columns_to_scale
+        if col in dataset_universitario.columns and col not in leakage_columns
+    ]
+    safe_categorical = [
+        col
+        for col in categorical_columns_to_encode
+        if col in dataset_universitario.columns and col not in leakage_columns
+    ]
+    keep_columns = [
+        col
+        for col in metadata_columns + safe_numeric + safe_categorical + target_columns
+        if col in dataset_universitario.columns
+    ]
+    base = dataset_universitario[keep_columns].copy()
+
+    scaled = min_max_scale(base, safe_numeric)
 
     encoded = pd.get_dummies(
         scaled,
-        columns=categorical_columns_to_encode,
-        prefix=categorical_columns_to_encode,
+        columns=safe_categorical,
+        prefix=safe_categorical,
         dtype=int,
     )
 
